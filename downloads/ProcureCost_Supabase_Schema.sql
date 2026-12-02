@@ -1,8 +1,3 @@
--- ProcureCost / 五金件 Should Cost 工作台
--- 在 Supabase 新项目的 SQL Editor 中完整执行一次。
--- 本脚本不会 DROP 业务表，也不会清空任何数据。
--- 第一次执行后，请先在 Authentication > Users 创建管理员账号，
--- 再把下方示例邮箱改成你的邮箱并单独执行管理员激活语句。
 
 create extension if not exists pgcrypto;
 
