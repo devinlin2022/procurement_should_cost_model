@@ -1,0 +1,17 @@
+ProcureCost 五金件 Should Cost 工作台
+
+最简单的体验：直接打开 demo.html。全部是虚构演示数据，不需要账号或 Supabase。
+
+正式版首次配置：
+1. 在新的 Supabase 项目中，执行 downloads 文件夹里的 ProcureCost_Supabase_建表.sql。
+2. 在 Supabase Authentication > Users 中创建管理员邮箱账号。
+3. 按 guide.html 的说明，把该账号设为 admin 并激活。
+4. 本包根目录的 supabase-config.js 已预填你提供的 Project URL 和 Publishable key，无需再次替换。
+5. 把本 ZIP 内的全部文件和文件夹上传到你 GitHub 仓库的 gh-pages 分支根目录。
+6. 在仓库 Settings > Pages 中选择 gh-pages / (root)。
+
+详细图文步骤：打开 guide.html。
+
+只能填写 Project URL、Publishable key 或 anon public key。
+绝对不要填写或上传 service_role、sb_secret、数据库密码、用户密码。
+真实业务数据保存在 Supabase，不放在 GitHub。

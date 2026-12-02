@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureCost｜首次配置与使用说明</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;line-height:1.75;font-size:14px}.top{background:#151f36;color:#fff;padding:30px 22px}.top-inner,.wrap{max-width:940px;margin:auto}.brand{font-size:23px;font-weight:700}.sub{color:#b4c1d8;font-size:13px;margin-top:7px}.wrap{padding:24px 18px 50px}.card{background:#fff;border:1px solid #e4e9f1;border-radius:14px;padding:23px;margin-bottom:17px}h1{font-size:23px;margin:0 0 8px}h2{font-size:18px;margin:0 0 14px}h3{font-size:14px;margin:20px 0 7px}p{margin:7px 0}.muted{color:#697589;font-size:12px}.steps{counter-reset:step;display:grid;gap:13px}.step{display:grid;grid-template-columns:30px 1fr;gap:11px}.step:before{counter-increment:step;content:counter(step);width:28px;height:28px;border-radius:8px;background:#eef2ff;color:#3157d5;display:grid;place-items:center;font-weight:700}.step b{display:block;margin-bottom:3px}.notice{padding:12px 14px;border-radius:9px;background:#fff6e5;color:#795517;font-size:12px;margin:12px 0}.safe{background:#e9f7f1;color:#21644d}.danger{background:#fff0f2;color:#8e3540}code{background:#eef1f6;border-radius:4px;padding:2px 5px;font-family:Consolas,monospace;font-size:12px}pre{background:#151f36;color:#e9eef8;border-radius:10px;padding:16px;overflow:auto;font-size:12px;line-height:1.65}a.button,button.button{display:inline-flex;align-items:center;border:1px solid #dce2ec;background:#fff;color:#3157d5;border-radius:8px;padding:8px 12px;text-decoration:none;font-weight:600;margin:4px 6px 4px 0}.primary{background:#3157d5!important;color:#fff!important;border-color:#3157d5!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tag{display:inline-block;border-radius:5px;background:#fff0c7;color:#805600;padding:2px 7px;font-size:11px;font-weight:700}.links{margin-top:18px}li{margin:5px 0}@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="top"><div class="top-inner"><div class="brand">ProcureCost</div><div class="sub">五金件 Should Cost 工作台 · 普通使用者配置与操作说明</div></div></div>
+  <main class="wrap">
+    <section class="card"><h1>首次使用，按这个顺序操作</h1><p>你只需要准备一个新的 Supabase 项目和一个 GitHub 仓库。日常打开网页不需要安装 Node.js，Node.js 只用于我制作和重新构建网页。</p><div class="notice safe"><b>最快的体验方式：</b>直接打开 <code>demo.html</code>，无需 Supabase、无需账号。里面全部是企业、价格、图纸和订单的虚构演示数据。</div><a class="button primary" href="./demo.html">打开纯 Demo</a><a class="button" href="./index.html">进入正式登录页</a><a class="button" href="./downloads/ProcureCost_Supabase_Schema.sql" download>下载建表 SQL</a></section>
+
+    <section class="card"><h2>第一步：创建 Supabase 数据表</h2><div class="steps">
+      <div class="step"><div><b>新建 Supabase 项目</b>登录 Supabase，创建一个新的 Project。等待项目状态变为可用。建议项目名称与 ProcureCost 相关，便于识别。</div></div>
+      <div class="step"><div><b>打开 SQL Editor</b>在 Supabase 左侧找到 <code>SQL Editor</code>，新建一个查询。</div></div>
+      <div class="step"><div><b>完整执行建表脚本</b>打开本页面提供的 <code>ProcureCost_Supabase_Schema.sql</code>，复制全部内容到 SQL Editor，点击 <code>Run</code>。脚本会创建业务表、行级权限、图纸私有存储桶和审计记录，不会清空数据。</div></div>
+      <div class="step"><div><b>检查是否执行成功</b>在 <code>Table Editor</code> 中应能看到 materials、processes、parts、suppliers、cost_models 等表。</div></div>
+    </div><div class="notice">请在全新的 Supabase 项目中执行。如果重复执行，脚本会保留已有表，但字段变更需要另行评估，不能把它当作自动升级脚本。</div></section>
+
+    <section class="card"><h2>第二步：创建并激活管理员</h2><div class="steps">
+      <div class="step"><div><b>创建登录用户</b>进入 <code>Authentication → Users → Add user</code>，选择 Email 方式，输入你的工作邮箱和一个安全密码。系统网页不开放公开注册。</div></div>
+      <div class="step"><div><b>激活管理员</b>回到 SQL Editor，执行下面语句。把邮箱替换成刚创建的邮箱，只改邮箱，其他内容保持不变。</div></div>
+    </div><pre>update public.profiles
+set role = 'admin', is_active = true
+where email = '你的邮箱@example.com';</pre>
+      <h3>以后添加采购同事</h3><p>同样先在 Authentication → Users 创建用户，再用下面的语句激活。采购可维护数据；查看者只能读取。</p><pre>-- 采购同事：可新增和修改业务数据
+update public.profiles set role = 'buyer', is_active = true
+where email = '同事邮箱@example.com';
+
+-- 只读同事：只能查看和导出
+update public.profiles set role = 'viewer', is_active = true
+where email = '同事邮箱@example.com';</pre>
+      <div class="notice danger"><b>不要把密码发给任何人。</b>账号密码由使用者在 Supabase 和登录页自行输入。本工作台没有默认正式账号，也不会在 Demo 中保存正式密码。</div>
+    </section>
+
+    <section class="card"><h2>第三步：填写公开连接参数</h2><div class="steps">
+      <div class="step"><div><b>找到 Project URL 和 Publishable key</b>在 Supabase 项目的 Settings / API Keys 页面查找。旧版界面可能显示为 <code>anon public key</code>，也可以使用。</div></div>
+      <div class="step"><div><b>检查上传包中的配置文件</b>本包已经预填你提供的 Supabase Project URL 和 Publishable key，无需再次替换。只有以后更换 Supabase 项目时，才需要用记事本编辑 <code>supabase-config.js</code>。</div></div>
+    </div><pre>window.SUPABASE_CONFIG = {
+  url: 'https://你的项目编号.supabase.co',
+  publishableKey: '你的 sb_publishable_... 或 anon public key'
+};</pre>
+    <div class="notice safe"><b>可以公开的内容：</b>Project URL、Publishable key 或 anon public key。它们会出现在浏览器中，真正的数据隔离由已配置的行级安全策略完成。</div><div class="notice danger"><b>绝对不能填写或上传：</b><code>service_role</code>、<code>sb_secret</code>、数据库密码、用户密码。</div></section>
+
+    <section class="card"><h2>第四步：由你亲自上传到 GitHub Pages</h2><p>不需要你把 GitHub 账号交给我，也不需要我替你发布。建议使用单独的 <code>gh-pages</code> 分支。</p><div class="steps">
+      <div class="step"><div><b>创建 GitHub 仓库</b>例如命名为 <code>procurecost</code>。网页通常是公开的，因此仓库只放网页、SQL 和虚构 Demo，不放真实采购数据。</div></div>
+      <div class="step"><div><b>创建 gh-pages 分支</b>在仓库分支菜单中新建 <code>gh-pages</code> 分支。</div></div>
+      <div class="step"><div><b>上传发布包内容</b>解压我提供的 GitHub Pages 上传 ZIP。进入 gh-pages 分支，选择 <code>Add file → Upload files</code>，把 ZIP 内的 index.html、demo.html、guide.html、assets 文件夹、supabase-config.js 等全部上传。文件要位于分支根目录。</div></div>
+      <div class="step"><div><b>启用 Pages</b>进入仓库 <code>Settings → Pages</code>，Source 选择 <code>Deploy from a branch</code>，Branch 选择 <code>gh-pages</code> 和 <code>/(root)</code>，保存。</div></div>
+      <div class="step"><div><b>打开网站</b>等待 GitHub 显示发布地址。正式入口是 <code>index.html</code>，演示入口是 <code>demo.html</code>。</div></div>
+    </div><div class="notice">若网页打开后提示 Supabase 未配置，请检查上传包根目录的 supabase-config.js 是否仍保留本项目的 Project URL 和 Publishable key。修改后重新上传该文件即可，不需要重新构建。</div></section>
+
+    <section class="card"><h2>日常使用</h2><div class="grid"><div><h3>维护基础数据</h3><ol><li>先维护材料牌号和基准价。</li><li>再维护工艺与设备费率。</li><li>新增供应商和采购负责人。</li><li>新增零件并配置工艺路线。</li></ol></div><div><h3>完成成本测算</h3><ol><li>上传图纸并由上传人签核。</li><li>检查材料、重量、表面积和工序。</li><li>打开 Should-Cost 测算。</li><li>确认参数后保存为新版本。</li><li>录入供应商报价并比对。</li></ol></div></div>
+      <h3>Excel 导入</h3><p>进入“数据中心”，下载标准模板。删除所有 EXAMPLE 示例行后填写。上传后先看预检结果，确认无误再点击导入。百分比 15% 填 <code>0.15</code>，小时工序填写单件标准小时。</p>
+      <h3>SAP 历史订单</h3><p>从 SAP 导出 Excel，把字段整理到模板的“SAP历史订单”工作表。GitHub Pages 不直接连接 SAP，不会自动读取你的公司系统。</p>
+      <h3>图纸签核</h3><p>正式版图纸上传到 Supabase 私有存储桶 <code>part-drawings</code>，支持 PDF、PNG、JPG、STEP、DWG，单文件不超过 25 MiB。每次签核保存账号、版本、时间和文件指纹。它属于内部确认记录，不替代专业法律电子签名。</p>
+    </section>
+
+    <section class="card"><h2>需要重新修改网页时</h2><p>如果你以后请开发人员修改源码，项目使用 Node.js 和 React。普通使用者无需执行这些命令；重新构建后，再把生成内容上传到 GitHub。</p><pre>npm install
+npm run build</pre><p>构建结果位于 <code>dist</code> 文件夹。本地开发可使用 <code>npm run dev</code>。</p><div class="notice">Supabase 免费额度、Auth、Storage 和数据库配额以 Supabase 当前规则为准。项目长期不使用可能被暂停；如果登录或连接失败，先检查 Supabase 项目状态。</div></section>
+
+    <section class="card"><h2>安全与演示边界</h2><ul><li>Demo 中所有名称、价格、图纸、订单和人员均为 AI 虚构，不代表你的真实记录或市场报价。</li><li>Demo 修改只保存在当前浏览器，不连接 Supabase。</li><li>正式业务数据保存在 Supabase，不存放在 GitHub。</li><li>不要在 GitHub 上传真实账号密码、管理密钥、数据库备份或含敏感信息的图纸。</li><li>正式使用前，请由采购、工程、财务共同确认材料价格、工艺费率、税率与成本口径。</li></ul><div class="links"><a class="button" href="./index.html">返回正式登录</a><a class="button primary" href="./demo.html">查看纯 Demo</a></div></section>
+  </main>
+</body>
+</html>
